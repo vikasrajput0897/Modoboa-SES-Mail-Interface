@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: modoboa-ses-dashboard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: SEND_MODE
+        value: postfix_relay
+      - key: MODOBOA_API_URL
+        sync: false
+      - key: MODOBOA_API_TOKEN
+        sync: false
+      - key: MODOBOA_MX_HOST
+        sync: false
+      - key: MODOBOA_IMAP_HOST
+        sync: false
+      - key: MODOBOA_IMAP_PORT
+        value: "993"
+      - key: MODOBOA_IMAP_TLS_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: MODOBOA_SMTP_HOST
+        sync: false
+      - key: MODOBOA_SMTP_PORT
+        value: "587"
+      - key: MODOBOA_SMTP_SECURE
+        value: "false"
+      - key: MODOBOA_SMTP_TLS_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: AWS_REGION
+        value: us-east-1
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: DMARC_REPORT_EMAIL
+        sync: false
+      - key: NEXT_PUBLIC_APP_NAME
+        value: Modoboa SES Control Plane

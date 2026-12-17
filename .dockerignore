@@ -1,0 +1,11 @@
+.git
+.next
+node_modules
+generated
+.env
+.env.*
+!.env.example
+coverage
+npm-debug.log*
+yarn-debug.log*
+*.tsbuildinfo
