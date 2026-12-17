@@ -33,13 +33,20 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
 
+  const isAdmin = user.role === "ADMIN";
+
   const navItems = [
-    { href: "/", label: "Domains & DNS", icon: Globe, adminOnly: false },
-    { href: "/mailboxes", label: "Mailboxes & Aliases", icon: Users, adminOnly: false },
+    { href: "/", label: "Domains & DNS", icon: Globe, adminOnly: true },
+    {
+      href: "/mailboxes",
+      label: isAdmin ? "Mailboxes & Aliases" : "My Mailboxes",
+      icon: Users,
+      adminOnly: false,
+    },
     { href: "/webmail", label: "Webmail Client", icon: Inbox, adminOnly: false },
     { href: "/users", label: "Users & Roles", icon: UserCog, adminOnly: true },
     { href: "/audit", label: "Audit Logs", icon: ScrollText, adminOnly: true },
-  ].filter((item) => !item.adminOnly || user.role === "ADMIN");
+  ].filter((item) => !item.adminOnly || isAdmin);
 
   async function handleLogout() {
     try {
@@ -50,8 +57,8 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
-      <aside className="w-full md:w-64 shrink-0 bg-slate-950 text-slate-200 flex flex-col border-b md:border-b-0 md:border-r border-slate-800">
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-slate-50">
+      <aside className="w-full md:w-64 md:h-full md:overflow-y-auto shrink-0 bg-slate-950 text-slate-200 flex flex-col border-b md:border-b-0 md:border-r border-slate-800">
         <div className="p-5 border-b border-slate-800/80">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
@@ -74,7 +81,9 @@ export function AppShell({
             const active =
               item.href === "/"
                 ? pathname === "/"
-                : pathname.startsWith(item.href);
+                : item.href === "/webmail"
+                  ? pathname.startsWith("/webmail") || (!isAdmin && pathname === "/")
+                  : pathname.startsWith(item.href);
 
             return (
               <Link
@@ -94,22 +103,24 @@ export function AppShell({
         </nav>
 
         <div className="p-4 border-t border-slate-800/80 space-y-3 text-xs">
-          <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5 space-y-1.5">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="flex items-center gap-1">
-                <Send className="h-3 w-3 text-indigo-400" /> Send Mode
-              </span>
-              <span className="font-mono text-[11px] text-emerald-400">
-                {sendMode}
-              </span>
+          {isAdmin ? (
+            <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5 space-y-1.5">
+              <div className="flex items-center justify-between text-slate-400">
+                <span className="flex items-center gap-1">
+                  <Send className="h-3 w-3 text-indigo-400" /> Send Mode
+                </span>
+                <span className="font-mono text-[11px] text-emerald-400">
+                  {sendMode}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-slate-400">
+                <span>MX Host</span>
+                <span className="font-mono text-[11px] text-slate-200 truncate max-w-[125px]">
+                  {mxHost}
+                </span>
+              </div>
             </div>
-            <div className="flex items-center justify-between text-slate-400">
-              <span>MX Host</span>
-              <span className="font-mono text-[11px] text-slate-200 truncate max-w-[125px]">
-                {mxHost}
-              </span>
-            </div>
-          </div>
+          ) : null}
 
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -132,7 +143,9 @@ export function AppShell({
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 flex flex-col">{children}</main>
+      <main className="flex-1 min-w-0 min-h-0 flex flex-col md:h-full md:overflow-y-auto">
+        {children}
+      </main>
     </div>
   );
 }

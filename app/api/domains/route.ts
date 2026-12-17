@@ -24,9 +24,13 @@ const createDomainSchema = z.object({
 
 export async function GET() {
   try {
-    await requireUser();
+    const user = await requireUser();
 
     const domainRows = await prisma.domain.findMany({
+      where:
+        user.role === "ADMIN"
+          ? undefined
+          : { mailboxes: { some: { ownerUserId: user.id } } },
       orderBy: { createdAt: "desc" },
       include: {
         _count: {

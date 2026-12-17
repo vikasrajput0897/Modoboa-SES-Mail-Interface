@@ -106,7 +106,7 @@ export function AuthScreen({ needsBootstrap, onAuthenticated }: AuthScreenProps)
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@web3task.com"
+              placeholder="you@yourdomain.com"
               className={INPUT_CLASS}
             />
           </div>
@@ -151,7 +151,7 @@ export function AuthScreen({ needsBootstrap, onAuthenticated }: AuthScreenProps)
 
         {!isBootstrapMode ? (
           <div className="mt-5 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
-            User accounts are managed by your platform administrator under Users &amp; Roles.
+            Sign in with your administrator account or any active Modoboa mailbox email &amp; password.
           </div>
         ) : null}
       </div>

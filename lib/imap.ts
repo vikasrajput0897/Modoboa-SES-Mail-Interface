@@ -607,4 +607,31 @@ export const imapService = {
     await invalidateMailboxCache(creds.mailboxId);
     return { folder };
   },
+
+  /**
+   * Verifies mailbox credentials directly against Modoboa Dovecot over IMAPS.
+   */
+  async verifyCredentials(email: string, password: string): Promise<boolean> {
+    const client = createImapClient(email, password);
+    try {
+      await client.connect();
+      return true;
+    } catch (err) {
+      imapLogger.warn(
+        "imap.verify_credentials.failed",
+        "Modoboa IMAPS login verification failed",
+        {
+          email,
+          message: err instanceof Error ? err.message : String(err),
+        },
+      );
+      return false;
+    } finally {
+      try {
+        await client.logout();
+      } catch {
+        client.close();
+      }
+    }
+  },
 };

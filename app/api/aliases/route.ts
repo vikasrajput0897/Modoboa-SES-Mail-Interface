@@ -24,12 +24,19 @@ const createAliasSchema = z.object({
 
 export async function GET(request: Request) {
   try {
-    await requireUser();
+    const user = await requireUser();
     const { searchParams } = new URL(request.url);
     const domainIdFilter = searchParams.get("domainId")?.trim();
 
+    const where: Prisma.AliasWhereInput = {
+      ...(domainIdFilter ? { domainId: domainIdFilter } : {}),
+      ...(user.role !== "ADMIN"
+        ? { domain: { mailboxes: { some: { ownerUserId: user.id } } } }
+        : {}),
+    };
+
     const rows = await prisma.alias.findMany({
-      where: domainIdFilter ? { domainId: domainIdFilter } : undefined,
+      where,
       orderBy: { createdAt: "desc" },
       include: {
         domain: {

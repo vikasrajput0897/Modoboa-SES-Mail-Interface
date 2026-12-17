@@ -364,7 +364,7 @@ export function WebmailClient({
   const totalPages = Math.max(1, Math.ceil(totalMessages / pageSize));
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh)] overflow-hidden">
+    <div className="flex-1 min-h-0 h-full flex flex-col overflow-hidden">
       <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-slate-200 bg-white shrink-0">
         <div className="flex items-center gap-3">
           <select
@@ -506,7 +506,7 @@ export function WebmailClient({
 
         {/* Message List Column */}
         <div className="w-full md:w-96 shrink-0 border-r border-slate-200 bg-white flex flex-col min-h-0">
-          <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500 bg-slate-50/70">
+          <div className="shrink-0 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500 bg-slate-50/70">
             <span className="font-medium text-slate-700">
               {activeFolder} ({totalMessages})
             </span>
@@ -533,7 +533,7 @@ export function WebmailClient({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+          <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100">
             {loadingList ? (
               <div className="p-8 text-center text-xs text-slate-500">
                 Fetching IMAP messages...
@@ -628,7 +628,7 @@ export function WebmailClient({
             </div>
           ) : (
             <div className="flex-1 flex flex-col min-h-0 bg-white">
-              <div className="px-6 py-4 border-b border-slate-200 space-y-3">
+              <div className="shrink-0 px-6 py-4 border-b border-slate-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-semibold text-slate-900">
                     {messageDetail.subject}

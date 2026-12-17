@@ -8,6 +8,7 @@ import {
 import { verifyPassword } from "@/lib/crypto";
 import { AppError, handleApiError, jsonOk } from "@/lib/http";
 import { logger } from "@/lib/logger";
+import { authenticateWithModoboaMailbox } from "@/lib/modoboa-sso";
 import { prisma } from "@/lib/prisma";
 import {
   RATE_LIMIT_POLICIES,
@@ -44,11 +45,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const user = await prisma.user.findUnique({
+    const existingUser = await prisma.user.findUnique({
       where: { email: parsed.email },
     });
 
-    if (!user || !(await verifyPassword(parsed.password, user.passwordHash))) {
+    if (existingUser && !existingUser.isActive) {
+      throw new AppError(403, "ACCOUNT_DISABLED", "User account is disabled");
+    }
+
+    let user = existingUser;
+    let viaModoboaSso = false;
+
+    const passwordMatches =
+      existingUser !== null &&
+      (await verifyPassword(parsed.password, existingUser.passwordHash));
+
+    if (!passwordMatches) {
+      user = await authenticateWithModoboaMailbox(
+        parsed.email,
+        parsed.password,
+        existingUser,
+      );
+      viaModoboaSso = user !== null;
+    }
+
+    if (!user) {
       await recordAuditLog({
         actorEmail: parsed.email,
         action: "auth.login",
@@ -58,10 +79,6 @@ export async function POST(request: Request) {
         metadata: { reason: "invalid_credentials" },
       });
       throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
-    }
-
-    if (!user.isActive) {
-      throw new AppError(403, "ACCOUNT_DISABLED", "User account is disabled");
     }
 
     const token = await createSessionToken({
@@ -80,6 +97,7 @@ export async function POST(request: Request) {
       targetId: user.id,
       status: "SUCCESS",
       ipAddress: ip,
+      metadata: viaModoboaSso ? { viaModoboaSso: true } : undefined,
     });
 
     logger.info("auth.login.success", "User logged in", {
