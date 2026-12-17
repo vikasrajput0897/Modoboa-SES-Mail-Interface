@@ -35,16 +35,18 @@ services:
       - key: AWS_REGION
         value: us-east-1
       - key: AWS_ACCESS_KEY_ID
-        sync: false
+        value: replace-with-aws-access-key-id
       - key: AWS_SECRET_ACCESS_KEY
-        sync: false
+        value: replace-with-aws-secret-access-key
       - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
         sync: false
       - key: ENCRYPTION_KEY
         sync: false
       - key: AUTH_SECRET
         sync: false
       - key: DMARC_REPORT_EMAIL
-        sync: false
+        value: ""
       - key: NEXT_PUBLIC_APP_NAME
         value: Modoboa SES Control Plane

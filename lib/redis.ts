@@ -13,11 +13,25 @@ const DNS_QUEUE_ZSET_KEY = "dns:verify:queue";
 const DNS_JOB_META_PREFIX = "dns:verify:job:";
 const JWT_REVOKED_PREFIX = "jwt:revoked:";
 
+function normalizeRedisUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  const cliMatch = trimmed.match(/^(?:redis-cli\b.*?)(?:--tls\b.*?)?-u\s+(\S+)$/i);
+  if (cliMatch?.[1]) {
+    const extracted = cliMatch[1];
+    if (/--tls/i.test(trimmed) && extracted.startsWith("redis://")) {
+      return `rediss://${extracted.slice("redis://".length)}`;
+    }
+    return extracted;
+  }
+  return trimmed;
+}
+
 export function getRedisClient(): Redis | null {
-  const redisUrl = process.env.REDIS_URL?.trim();
-  if (!redisUrl) {
+  const rawRedisUrl = process.env.REDIS_URL?.trim();
+  if (!rawRedisUrl) {
     return null;
   }
+  const redisUrl = normalizeRedisUrl(rawRedisUrl);
 
   if (!globalThis.__modoboaRedisClient) {
     const client = new Redis(redisUrl, {
